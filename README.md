@@ -16,7 +16,7 @@ stylesheet, no dependencies, framework-agnostic.
 ```
 
 ```sh
-npm install github:omisilli/anchor#v3.3.1
+npm install @plusguard/anchor
 ```
 
 ```ts
@@ -38,16 +38,16 @@ Load both halves straight from jsDelivr — no install, and the page works
 when opened by double-clicking:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/omisilli/anchor@v3.3.1/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.3.2/index.css" />
 
 <script type="module">
-    import { initAnchor } from "https://cdn.jsdelivr.net/gh/omisilli/anchor@v3.3.1/dist/index.js";
+    import { initAnchor } from "https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.3.2/dist/index.js";
 
     initAnchor();
 </script>
 ```
 
-Pin the version (`@v3.1.0`) on a live site. A pinned URL never changes;
+Pin the version (`@3.3.2`) on a live site. A pinned URL never changes;
 `@3` follows the newest 3.x release.
 
 ## Who does what
