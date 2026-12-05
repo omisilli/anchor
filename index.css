@@ -120,6 +120,16 @@
         visibility: hidden;
         opacity: 0;
     }
+    /* A reload halfway down: early.js marked <html> before the first frame,
+       so it shows from that frame, its ring as far round as it was —
+       until initAnchor() has the real scroll (index.ts). */
+    :where(html[data-pg-anchor-early="shown"]) :where([data-pg-anchor-visible="false"]) {
+        visibility: visible;
+        opacity: 1;
+    }
+    :where(html[data-pg-anchor-early="shown"]) :where([data-pg-anchor-progress]) {
+        --pg-anchor-progress: var(--pg-anchor-early-progress, 0);
+    }
 }
 
 /* Out of the way of an avoided area, by as much as index.ts measured. The

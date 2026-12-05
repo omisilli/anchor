@@ -38,16 +38,16 @@ Load both halves straight from jsDelivr — no install, and the page works
 when opened by double-clicking:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.3.2/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.0/index.css" />
 
 <script type="module">
-    import { initAnchor } from "https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.3.2/dist/index.js";
+    import { initAnchor } from "https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.0/dist/index.js";
 
     initAnchor();
 </script>
 ```
 
-Pin the version (`@3.3.2`) on a live site. A pinned URL never changes;
+Pin the version (`@3.4.0`) on a live site. A pinned URL never changes;
 `@3` follows the newest 3.x release.
 
 ## Who does what
@@ -79,6 +79,7 @@ enough; this package is for the rest.
 | `index.css`       | The CSS half: the lengths, hiding, stepping aside, passing under |
 | `dist/index.js`   | Compiled ES module — plain HTML, no build step                   |
 | `dist/index.d.ts` | Types for `dist/index.js`                                        |
+| `early.js`        | A small classic script for `<head>`: on a reload, the back-to-top button from the first frame (see Back to top) |
 
 Importing `dist/index.js` from your own files? Serve the page over HTTP —
 browsers block module imports on `file://`.
@@ -291,6 +292,27 @@ in step with what is open.
 - **Showing.** `data-pg-anchor-visible` turns `"true"` once the page has
   scrolled `--pg-anchor-show-after`. `index.css` hides the `"false"` state
   at zero weight — add your own transition to fade it.
+- **On a reload — `early.js`.** The browser puts a reloaded page back
+  where it was at once, but the button would come a moment later, once the
+  module has measured the scroll. As the page is left, `initAnchor()`
+  notes whether its floating elements are showing (and how far round the
+  ring is) in `sessionStorage`; `early.js`, a small classic script in
+  `<head>`, reads that before anything is drawn and marks `<html>` with
+  `data-pg-anchor-early="shown"` — `index.css` then shows them from the
+  first frame, the ring where it was, with no fade. Once the page has
+  loaded, `initAnchor()` measures again and takes over. Only on a reload
+  or Back/Forward, where the browser restores the scroll — a fresh visit
+  starts at the top, and so does the button; and only when every floating
+  element was showing, so none ever shows that should not.
+
+  ```html
+  <head>
+      …
+      <script src="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.0/early.js"></script>
+  </head>
+  ```
+
+  Not deferred, not a module — or its text written inline there.
 - **A ring that fills — `data-pg-anchor-progress`.** Round the button, on
   its edge: empty where it first shows, full at the end of the page,
   filling from the top, clockwise, as the page scrolls — and emptying as it
@@ -616,6 +638,25 @@ useEffect(() => {
 
 If `initAnchor` is called again before the first cleanup runs (React
 remounting in development), only the newest call answers.
+
+`early.js` goes in the root layout's `<head>` — inline, so the page waits
+for no extra file. It marks `<html>` only, never the button, so only
+`<html>` needs `suppressHydrationWarning` (a theme script usually has it
+there already). In Next, a server component can read the file's text:
+
+```tsx
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+// From the app's folder, where next runs.
+const early = readFileSync(path.join(process.cwd(), "node_modules/@plusguard/anchor/early.js"), "utf8");
+
+// in the root layout:
+<html suppressHydrationWarning>
+    <head>
+        <script dangerouslySetInnerHTML={{ __html: early }} />
+    </head>
+```
 
 See [`examples/react/Example.tsx`](examples/react/Example.tsx). A plain HTML
 version, with every case above and a `?lenis` switch, is in

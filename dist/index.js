@@ -48,6 +48,10 @@
  *                                 is cut off; wholly under, it gets
  *                                 data-pg-anchor-covered="true"
  *
+ * On a reload halfway down, early.js (in <head>) shows them from the first
+ * frame, as they were when the page was left — noted here on pagehide; they
+ * are measured again once the page has loaded.
+ *
  * Spy: in a data-pg-anchor-spy menu, the links whose section has reached
  * the landing line get data-pg-anchor-current="true" and
  * aria-current="location"; the menu gets --pg-anchor-current-left / -top /
@@ -81,6 +85,11 @@ const CURRENT = "data-pg-anchor-current";
 const COVERED = "data-pg-anchor-covered";
 const STRIP = "data-pg-anchor-strip";
 const STAY = "data-pg-anchor-stay";
+const EARLY = "data-pg-anchor-early";
+const EARLY_PROGRESS = "--pg-anchor-early-progress";
+/* What early.js reads on a reload: per address, whether the floating
+   elements were showing as the page was left. */
+const EARLY_STORE = "pg-anchor-early";
 const LIFT = "--pg-anchor-lift";
 const CLIP = "--pg-anchor-clip";
 const DEFAULT_DURATION = 1200;
@@ -270,16 +279,25 @@ function writeVar(el, name, value) {
     if (el.style.getPropertyValue(name) !== value)
         el.style.setProperty(name, value);
 }
-function show(el) {
+/* holding: early.js showed it on a reload and the page has not loaded yet —
+   the browser may not have put the scroll back, so a "not yet" is not
+   believed; it stays as early.js drew it. */
+/* Where it stands now: showing or not, and how far round its ring is —
+   from where it showed (0) to the end of the page (1). */
+function measure(el) {
     const raw = getComputedStyle(el).getPropertyValue("--pg-anchor-show-after");
     const after = raw.trim() ? px(raw) : DEFAULT_SHOW_AFTER;
-    write(el, VISIBLE, String(scrollY >= after));
-    // The ring: from where it showed (0) to the end of the page (1).
-    if (el.hasAttribute(PROGRESS)) {
-        const end = maxScroll();
-        const done = end > after ? Math.min(1, Math.max(0, (scrollY - after) / (end - after))) : 1;
+    const end = maxScroll();
+    const done = end > after ? Math.min(1, Math.max(0, (scrollY - after) / (end - after))) : 1;
+    return { shown: scrollY >= after, done };
+}
+function show(el, holding = false) {
+    const { shown, done } = measure(el);
+    if (holding && !shown)
+        return;
+    write(el, VISIBLE, String(shown));
+    if (el.hasAttribute(PROGRESS))
         writeVar(el, "--pg-anchor-progress", done.toFixed(4));
-    }
 }
 function stepAside(el, all) {
     // "none", for this screen size: no stepping aside, no passing under.
@@ -569,6 +587,8 @@ export function initAnchor() {
     let rows = [];
     let dirty = true;
     let frame = 0;
+    const root = document.documentElement;
+    let holding = root.getAttribute(EARLY) === "shown";
     const update = () => {
         frame = 0;
         if (live !== self)
@@ -584,7 +604,7 @@ export function initAnchor() {
             document.querySelectorAll(`[${ATTR}]`).forEach(reachable);
         }
         floats.forEach((el) => {
-            show(el);
+            show(el, holding);
             stepAside(el, areas);
         });
         menus.forEach(spy);
@@ -594,6 +614,51 @@ export function initAnchor() {
     const schedule = () => {
         if (!frame)
             frame = requestAnimationFrame(update);
+    };
+    // Loaded, and a task on: the scroll is back where it was, so the
+    // floating elements are measured from now on, not held. A timer, not a
+    // frame — a tab opened in the background draws no frames.
+    const settle = () => {
+        if (!holding || live !== self)
+            return;
+        holding = false;
+        root.removeAttribute(EARLY);
+        root.style.removeProperty(EARLY_PROGRESS);
+        if (!root.getAttribute("style"))
+            root.removeAttribute("style");
+        schedule();
+    };
+    const onLoad = () => {
+        schedule();
+        setTimeout(settle);
+    };
+    // Leaving the page (a reload too): note for early.js whether the
+    // floating elements are showing, and how far round the first ring is —
+    // measured now, not read from what was last drawn, which may lag.
+    const onPagehide = () => {
+        if (live !== self)
+            return;
+        const all = [...document.querySelectorAll(`[${VISIBLE}]`)];
+        if (!all.length)
+            return;
+        const ring = all.find((el) => el.hasAttribute(PROGRESS));
+        const note = {
+            shown: all.every((el) => measure(el).shown),
+            progress: ring ? Number(measure(ring).done.toFixed(4)) : undefined,
+        };
+        try {
+            const notes = JSON.parse(sessionStorage.getItem(EARLY_STORE) || "{}");
+            const key = location.pathname + location.search;
+            delete notes[key];
+            notes[key] = note;
+            // The newest 20 addresses are enough for Back and reloads.
+            const keys = Object.keys(notes);
+            keys.slice(0, Math.max(0, keys.length - 20)).forEach((k) => delete notes[k]);
+            sessionStorage.setItem(EARLY_STORE, JSON.stringify(notes));
+        }
+        catch {
+            // Storage full or blocked: the button comes a moment later, as before.
+        }
     };
     // A strip's own width, not the window's: a row can narrow while the
     // window stays — a panel beside it opens.
@@ -665,7 +730,8 @@ export function initAnchor() {
     document.addEventListener("keydown", onKeydown);
     addEventListener("scroll", schedule, { passive: true });
     addEventListener("resize", schedule);
-    addEventListener("load", schedule);
+    addEventListener("load", onLoad);
+    addEventListener("pagehide", onPagehide);
     mo.observe(document.body, {
         childList: true,
         subtree: true,
@@ -674,6 +740,8 @@ export function initAnchor() {
     });
     // Now, not a frame later: a strip shows its current item from the start.
     update();
+    if (holding && document.readyState === "complete")
+        setTimeout(settle);
     return () => {
         document.removeEventListener("click", onClickFirst, true);
         document.removeEventListener("click", onClick);
@@ -681,7 +749,8 @@ export function initAnchor() {
         document.removeEventListener("keydown", onKeydown);
         removeEventListener("scroll", schedule);
         removeEventListener("resize", schedule);
-        removeEventListener("load", schedule);
+        removeEventListener("load", onLoad);
+        removeEventListener("pagehide", onPagehide);
         mo.disconnect();
         rowSizes?.disconnect();
         if (frame)
