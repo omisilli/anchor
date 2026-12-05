@@ -276,9 +276,16 @@ in step with what is open.
     position: fixed;
     right: 1rem;
     bottom: 1rem;
-    transition: opacity 0.3s, visibility 0.3s;
+    transition: opacity 0.3s, visibility 0.3s, background-color 0.2s;
     --pg-anchor-show-after: 100svh; /* after one screen */
     --pg-anchor-avoid-space: 1rem;
+}
+/* A shade darker under a mouse — only where there is one: on a phone a
+   tap would leave it stuck. Not opacity: the button fades in and out by it. */
+@media (hover: hover) {
+    .up:hover {
+        background: #f0f0ec;
+    }
 }
 @media (width >= 48rem) {
     .up {

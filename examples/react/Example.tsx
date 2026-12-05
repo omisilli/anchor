@@ -85,7 +85,8 @@ export function Example() {
 
             {/* Back to top: shows after one screen (two on wide screens),
                 keeps 16px from avoided areas — on a large screen it ignores
-                them (--pg-anchor-avoid: none). JSX sets the starting
+                them (--pg-anchor-avoid: none). A shade darker under a mouse —
+                Tailwind's hover: applies only where there is one. JSX sets the starting
                 data-pg-anchor-visible="false"; from then on anchor owns it. */}
             <button
                 type="button"
@@ -93,7 +94,7 @@ export function Example() {
                 data-pg-anchor-visible="false"
                 data-pg-anchor-progress // a ring round it, filling as the page scrolls
                 aria-label="Back to top"
-                className="fixed right-4 bottom-4 size-12 rounded-full bg-white shadow transition-[opacity,visibility] duration-300 [--pg-anchor-avoid-space:16px] [--pg-anchor-show-after:100svh] md:[--pg-anchor-show-after:200svh] lg:[--pg-anchor-avoid:none]"
+                className="fixed right-4 bottom-4 size-12 rounded-full bg-white shadow transition-[opacity,visibility,background-color] duration-300 hover:bg-neutral-100 [--pg-anchor-avoid-space:16px] [--pg-anchor-show-after:100svh] md:[--pg-anchor-show-after:200svh] lg:[--pg-anchor-avoid:none]"
             >
                 ↑
             </button>

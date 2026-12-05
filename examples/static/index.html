@@ -413,7 +413,8 @@
                 cursor: pointer;
                 transition:
                     opacity 0.3s,
-                    visibility 0.3s;
+                    visibility 0.3s,
+                    background-color 0.2s;
                 /* Shows after one screen of scrolling; keeps 1rem from
                    avoided areas. Both lengths change with the screen. The
                    ring: the text's colour, 2px — set here to change it. */
@@ -421,6 +422,13 @@
                 --pg-anchor-progress-width: 2px;
                 --pg-anchor-show-after: 100svh;
                 --pg-anchor-avoid-space: 1rem;
+            }
+            /* A shade darker under a mouse — only where there is one: a
+               finger's tap would leave it stuck. */
+            @media (hover: hover) {
+                .up:hover {
+                    background: var(--hover);
+                }
             }
             @media (width >= 48rem) {
                 .up {
