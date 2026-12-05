@@ -38,10 +38,10 @@ Load both halves straight from jsDelivr — no install, and the page works
 when opened by double-clicking:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.1/index.css" />
 
 <script type="module">
-    import { initAnchor } from "https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.0/dist/index.js";
+    import { initAnchor } from "https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.1/dist/index.js";
 
     initAnchor();
 </script>
@@ -315,7 +315,7 @@ in step with what is open.
   ```html
   <head>
       …
-      <script src="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.0/early.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.1/early.js"></script>
   </head>
   ```
 
