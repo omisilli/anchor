@@ -665,8 +665,10 @@ const early = readFileSync(path.join(process.cwd(), "node_modules/@plusguard/anc
     </head>
 ```
 
-See [`examples/react/Example.tsx`](examples/react/Example.tsx). A plain HTML
-version, with every case above and a `?lenis` switch, is in
+See [`examples/react/Example.tsx`](examples/react/Example.tsx): the same page
+as the static example, section by section, with the same switches (React
+state) and the same `?lenis` — `<ReactLenis root>` and `LenisToAnchor`. The
+plain HTML version, with every case above, is in
 [`examples/static/index.html`](examples/static/index.html) — an accordion
 whose question stays (or, switched off, rides up), and tabs that have
 switches for `passed`, `always` and `never` (read to the end of the long
