@@ -1,0 +1,580 @@
+<!doctype html>
+<!-- anchor, in practice: the same page as examples/static, the way we would
+     build it on a site — with our other packages doing their part:
+
+     skeleton           the grey before the words: it holds their place, so a
+                          link lands on its section before they have come
+     loading-progress   the line along the top until all of it is there
+     target-functions   opens the tabs and the answers
+     scrollbar, Lenis   Plus Scroll: the page's scroll and its bar — what we
+                          recommend; the page works the same without them
+
+     On the skeleton every site of ours has: .pg-body > .pg-bodyUp +
+     .pg-bodyDown. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>anchor — in practice</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/skeleton@2.0.3/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/index.css" />
+        <link rel="stylesheet" href="../example.css" />
+        <!-- On a reload halfway down, the back-to-top button from the first frame. -->
+        <script src="https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.3/early.js"></script>
+        <!-- Demo only, with demo.js below. -->
+        <link rel="stylesheet" href="../demo.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+    </head>
+    <body>
+        <!-- Demo only: the box at the top left — how long the made-up server
+             takes. On a site, leave out demo.js and demo.css. -->
+        <script src="demo.js"></script>
+
+        <!-- Written "loading": it runs from the first paint, and fills once the
+             page has loaded and nothing on it is aria-busy any more. -->
+        <div data-pg-loading-progress data-pg-loading-progress-state="loading"></div>
+
+        <!-- Our own bar along the edge. -->
+        <div data-pg-scrollbar>
+            <div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div>
+        </div>
+
+        <!-- .pg-body, the skeleton: the page in .pg-bodyUp, the footer in
+             .pg-bodyDown. What is fixed over the page stands outside it. -->
+        <div class="pg-body">
+            <div class="pg-bodyUp">
+                <header>
+                    <strong>anchor</strong>
+                    <!-- A spy and a strip: on a phone it scrolls sideways, and the
+                         section you are in stays in view. -->
+                    <nav class="menu" data-pg-anchor-spy data-pg-anchor-strip>
+                        <a href="#one" data-pg-anchor>One</a>
+                        <a href="#two" data-pg-anchor>Two</a>
+                        <a href="#three" data-pg-anchor>Three</a>
+                        <a href="#four" data-pg-anchor>Four</a>
+                        <a href="#tabs" data-pg-anchor>Tabs</a>
+                        <a href="#stay" data-pg-anchor>Stay</a>
+                        <a href="#five" data-pg-anchor>Five</a>
+                        <span class="marker" aria-hidden="true"></span>
+                    </nav>
+                </header>
+
+                <main>
+                    <div class="intro">
+                        <h1>anchor</h1>
+                        <p>
+                            A click glides the page to a section, the top or the bottom — the same glide
+                            with or without Lenis.
+                        </p>
+                        <p>
+                            The header's menu and the side list follow along: the link to the section
+                            you are in is marked — and on a phone, where the header's menu scrolls
+                            sideways, it stays in view. The ↑ button shows after a screen of scrolling and slides
+                            out of the way of the grey bands in section Two and of the footer. A ring round it fills
+                            as you go — from where it showed to the end of the page:
+                            <code>data-pg-anchor-progress</code>.
+                        </p>
+                        <p>
+                            The same page as the example, with our other packages at work: skeleton,
+                            loading-progress, target-functions and scrollbar. The words come from a made-up
+                            server; the headings are here from the start, and the grey holds the words' place —
+                            so a link lands where it should before they have come.
+                            A tab's words are asked for the first time you press it.
+                        </p>
+                        <div class="switches">
+                            <div class="scheme" role="group" aria-label="Colour scheme">
+                                <button type="button" data-scheme-choice="system">System</button>
+                                <button type="button" data-scheme-choice="light">Light</button>
+                                <button type="button" data-scheme-choice="dark">Dark</button>
+                            </div>
+                            <div class="scheme" role="group" aria-label="Smooth scroll">
+                                <button type="button" data-lenis-choice="on" aria-pressed="true">Lenis</button>
+                                <button type="button" data-lenis-choice="off" aria-pressed="false">Without</button>
+                            </div>
+                            <div class="scheme" role="group" aria-label="Scrollbar">
+                                <button type="button" data-bar-choice="on" aria-pressed="true">Our scrollbar</button>
+                                <button type="button" data-bar-choice="off" aria-pressed="false">Browser's</button>
+                            </div>
+                        </div>
+                        <div class="controls">
+                            <div>
+                                <span>The ↑ button's ring</span>
+                                <button type="button" data-ring="on" aria-pressed="true">on</button>
+                                <button type="button" data-ring="off" aria-pressed="false">off</button>
+                            </div>
+                        </div>
+                        <div class="try">
+                            <div data-pg-anchor="#one">↓ A &lt;div&gt;, not a link</div>
+                            <a href="#three" data-pg-anchor data-pg-anchor-hash="true">Three · writes #three</a>
+                            <a href="#five" data-pg-anchor data-pg-anchor-hash="replace">Five · writes #five, no Back step</a>
+                            <button type="button" data-pg-anchor="#four" style="--pg-anchor-duration: 400ms">Four · 400ms</button>
+                            <button type="button" data-pg-anchor="#two" style="--pg-anchor-edge: 3rem">Two · 3rem lower</button>
+                            <button type="button" data-pg-anchor="bottom">Bottom</button>
+                        </div>
+                    </div>
+
+                    <aside class="side">
+                        <nav data-pg-anchor-spy>
+                            <a href="#one" data-pg-anchor>One</a>
+                            <a href="#two" data-pg-anchor>Two</a>
+                            <a href="#three" data-pg-anchor>Three</a>
+                            <a href="#four" data-pg-anchor>Four</a>
+                            <a href="#tabs" data-pg-anchor>Tabs</a>
+                            <a href="#stay" data-pg-anchor>Stay</a>
+                            <a href="#five" data-pg-anchor>Five</a>
+                            <span class="marker" aria-hidden="true"></span>
+                        </nav>
+                    </aside>
+
+                    <div>
+                        <section id="one">
+                            <h2>One</h2>
+                            <div data-later="one-later" aria-busy="true">
+                                <p class="wait" data-pg-skeleton="text" style="--s: 6; --m: 4; --l: 3" aria-hidden="true"></p>
+                            </div>
+                        </section>
+                        <section id="two">
+                            <h2>Two</h2>
+                            <div data-later="two-later" aria-busy="true">
+                                <p class="wait" data-pg-skeleton="text" style="--s: 9; --m: 6; --l: 5" aria-hidden="true"></p>
+                                <p class="wait" data-pg-skeleton="text" style="--s: 4; --m: 3; --l: 2" aria-hidden="true"></p>
+                            </div>
+                            <div class="band" data-pg-anchor-avoid>
+                                <p><code>data-pg-anchor-avoid</code> — the ↑ button slides above this band.</p>
+                            </div>
+                            <div class="band" data-pg-anchor-avoid="hide">
+                                <p><code>data-pg-anchor-avoid="hide"</code> — the ↑ button passes under this band.</p>
+                            </div>
+                        </section>
+                        <section id="three">
+                            <h2>Three</h2>
+                            <div data-later="three-later" aria-busy="true">
+                                <p class="wait" data-pg-skeleton="text" style="--s: 6; --m: 4; --l: 4" aria-hidden="true"></p>
+                            </div>
+                        </section>
+                        <section id="four">
+                            <h2>Four</h2>
+                            <div data-later="four-later" aria-busy="true">
+                                <p class="wait" data-pg-skeleton="text" style="--s: 5; --m: 3; --l: 3" aria-hidden="true"></p>
+                            </div>
+                        </section>
+                        <section id="tabs">
+                            <h2>Tabs</h2>
+                            <div data-later="tabs-later" aria-busy="true">
+                                <p class="wait" data-pg-skeleton="text" style="--s: 8; --m: 5; --l: 5" aria-hidden="true"></p>
+                            </div>
+                            <div class="controls">
+                                <div>
+                                    <span>When a tab scrolls</span>
+                                    <button type="button" data-when="passed" aria-pressed="true">passed</button>
+                                    <button type="button" data-when="always" aria-pressed="false">always</button>
+                                    <button type="button" data-when="never" aria-pressed="false">never</button>
+                                </div>
+                                <div>
+                                    <span>The address bar</span>
+                                    <button type="button" data-hash="false" aria-pressed="true">left as it is</button>
+                                    <button type="button" data-hash="true" aria-pressed="false">writes #t-… · Back by tab</button>
+                                    <button type="button" data-hash="replace" aria-pressed="false">writes #t-… · Back leaves</button>
+                                </div>
+                                <div>
+                                    <span>The bar puts the tab</span>
+                                    <button type="button" data-strip="center" aria-pressed="true">center</button>
+                                    <button type="button" data-strip="start" aria-pressed="false">start</button>
+                                    <button type="button" data-strip="none" aria-pressed="false">none</button>
+                                </div>
+                                <div>
+                                    <span>The bar slides</span>
+                                    <button type="button" data-duration="500ms" aria-pressed="true">500ms</button>
+                                    <button type="button" data-duration="1.2s" aria-pressed="false">1.2s</button>
+                                    <button type="button" data-duration="0s" aria-pressed="false">at once</button>
+                                </div>
+                            </div>
+                            <p id="explain"></p>
+
+                            <div class="tabs" id="tab-box">
+                                <nav class="tab-list" data-pg-anchor-strip>
+                                    <a class="tab" href="#t-policies" data-pg-anchor data-pg-target-functions="close-tab-except-t1 open-t1" aria-controls="t-policies">Policies</a>
+                                    <a class="tab" href="#t-procedures" data-pg-anchor data-pg-target-functions="close-tab-except-t2 open-t2" aria-controls="t-procedures">Procedures</a>
+                                    <a class="tab" href="#t-notices" data-pg-anchor data-pg-target-functions="close-tab-except-t3 open-t3" aria-controls="t-notices">Notices</a>
+                                    <a class="tab" href="#t-cookies" data-pg-anchor data-pg-target-functions="close-tab-except-t4 open-t4" aria-controls="t-cookies">Cookie policy</a>
+                                    <a class="tab" href="#t-request" data-pg-anchor data-pg-target-functions="close-tab-except-t5 open-t5" aria-controls="t-request">Request form</a>
+                                    <a class="tab" href="#t-archive" data-pg-anchor data-pg-target-functions="close-tab-except-t6 open-t6" aria-controls="t-archive">Archive</a>
+                                </nav>
+                                <div class="tab-panel" id="t-policies" data-pg-target="t1 tab" data-pg-target-active="true">
+                                    <h3>Policies — a long tab</h3>
+                                    <div data-later="policies-later">
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 3; --m: 2; --l: 2" aria-hidden="true"></p>
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 4; --m: 3; --l: 2" aria-hidden="true"></p>
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 5; --m: 3; --l: 3" aria-hidden="true"></p>
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 5; --m: 3; --l: 3" aria-hidden="true"></p>
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 4; --m: 3; --l: 2" aria-hidden="true"></p>
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 5; --m: 3; --l: 3" aria-hidden="true"></p>
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 2; --m: 2; --l: 2" aria-hidden="true"></p>
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 2; --m: 1; --l: 1" aria-hidden="true"></p>
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 2; --m: 2; --l: 1" aria-hidden="true"></p>
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 1; --m: 1; --l: 1" aria-hidden="true"></p>
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 1; --m: 1; --l: 1" aria-hidden="true"></p>
+                                    </div>
+                                </div>
+                                <div class="tab-panel" id="t-procedures" data-pg-target="t2 tab" data-pg-target-active="false">
+                                    <h3>Procedures</h3>
+                                    <div data-later="procedures-later">
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 3; --m: 2; --l: 2" aria-hidden="true"></p>
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 4; --m: 2; --l: 2" aria-hidden="true"></p>
+                                    </div>
+                                </div>
+                                <div class="tab-panel" id="t-notices" data-pg-target="t3 tab" data-pg-target-active="false">
+                                    <h3>Notices — a short tab</h3>
+                                    <div data-later="notices-later">
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 3; --m: 2; --l: 2" aria-hidden="true"></p>
+                                    </div>
+                                </div>
+                                <div class="tab-panel" id="t-cookies" data-pg-target="t4 tab" data-pg-target-active="false">
+                                    <h3>Cookie policy</h3>
+                                    <div data-later="cookies-later">
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 1; --m: 1; --l: 1" aria-hidden="true"></p>
+                                    </div>
+                                </div>
+                                <div class="tab-panel" id="t-request" data-pg-target="t5 tab" data-pg-target-active="false">
+                                    <h3>Request form</h3>
+                                    <div data-later="request-later">
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 2; --m: 2; --l: 1" aria-hidden="true"></p>
+                                    </div>
+                                </div>
+                                <div class="tab-panel" id="t-archive" data-pg-target="t6 tab" data-pg-target-active="false">
+                                    <h3>Archive</h3>
+                                    <div data-later="archive-later">
+                                        <p class="wait" data-pg-skeleton="text" style="--s: 1; --m: 1; --l: 1" aria-hidden="true"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        <section id="stay">
+                            <h2>Stay</h2>
+                            <div data-later="stay-later" aria-busy="true">
+                                <p class="wait" data-pg-skeleton="text" style="--s: 7; --m: 5; --l: 4" aria-hidden="true"></p>
+                            </div>
+                            <div class="controls">
+                                <div>
+                                    <span>The question pressed</span>
+                                    <button type="button" data-stay="auto" aria-pressed="true">stays</button>
+                                    <button type="button" data-stay="none" aria-pressed="false">rides up</button>
+                                </div>
+                            </div>
+                            <div class="acc" id="acc-box" data-pg-anchor-stay>
+                                <button class="acc-head" data-pg-target-functions="close-faq-except-q1 toggle-q1" aria-controls="q1">1. A long answer</button>
+                                <div class="acc-body" id="q1" data-pg-target="q1 faq" data-pg-target-active="false">
+                                    <div>
+                                        <p>A long answer. Read down it, then press the question below it — a short one.</p>
+                                        <p>This answer closes over half a second as the next one opens. Everything below it rides up by its height: the question you pressed too.</p>
+                                        <p>On a phone, with a long answer, that is far enough to take the question off the top of the screen: the reader is left looking at whatever came after.</p>
+                                        <p>With <code>data-pg-anchor-stay</code> on the accordion, the page scrolls by exactly what the question would have moved, frame by frame, for as long as it moves. The question stays put; the answer above slides away out of the top of the screen.</p>
+                                        <p>It measures every frame rather than knowing the animation, so any length or curve works — or none at all.</p>
+                                        <p>A few more lines, so this answer is taller than a phone's screen.</p>
+                                        <p>Nearly there.</p>
+                                        <p>The end of the long answer. Now press the next question.</p>
+                                    </div>
+                                </div>
+                                <button class="acc-head" data-pg-target-functions="close-faq-except-q2 toggle-q2" aria-controls="q2">2. A short one</button>
+                                <div class="acc-body" id="q2" data-pg-target="q2 faq" data-pg-target-active="false">
+                                    <div><p>Short. Pressed from the end of the first, it stayed where you pressed it.</p></div>
+                                </div>
+                                <button class="acc-head" data-pg-target-functions="close-faq-except-q3 toggle-q3" aria-controls="q3">3. Another short one</button>
+                                <div class="acc-body" id="q3" data-pg-target="q3 faq" data-pg-target-active="false">
+                                    <div><p>Press the first again from here: it opens above, and nothing below it moves on screen but what it pushes down.</p></div>
+                                </div>
+                            </div>
+                        </section>
+                        <section id="five">
+                            <h2>Five</h2>
+                            <div data-later="five-later" aria-busy="true">
+                                <p class="wait" data-pg-skeleton="text" style="--s: 4; --m: 3; --l: 3" aria-hidden="true"></p>
+                                <p class="wait" data-pg-skeleton="text" style="--s: 5; --m: 3; --l: 3" aria-hidden="true"></p>
+                            </div>
+                        </section>
+                    </div>
+                </main>
+            </div>
+
+            <div class="pg-bodyDown">
+                <footer data-pg-anchor-avoid>A footer, avoided too.</footer>
+            </div>
+        </div>
+
+        <!-- data-pg-anchor-progress: the ring, filling as the page scrolls. -->
+        <button type="button" class="up" data-pg-anchor="top" data-pg-anchor-visible="false" data-pg-anchor-progress aria-label="Back to top">↑</button>
+
+        <!-- What the server would answer with. -->
+        <template id="one-later">
+            <p>
+                Reached from a <code>&lt;div&gt;</code>: <code>data-pg-anchor="#one"</code>
+                makes it clickable, reachable with Tab and pressed with Enter. Every
+                section lands below the fixed header — <code>scroll-padding-top</code> on
+                the page, plain CSS, a different height on phones.
+            </p>
+        </template>
+        <template id="two-later">
+            <p>
+                Scroll slowly past the two grey bands below and watch the ↑ button. The
+                first, <code>data-pg-anchor-avoid</code>: the button slides up out of its
+                way, keeping <code>--pg-anchor-avoid-space</code>, and drops back once it
+                has gone by — best for areas at the end, like the footer. The second,
+                <code>data-pg-anchor-avoid="hide"</code>: the button stays put and passes
+                under it, going in at one edge and coming out at the other — best mid-page.
+            </p>
+            <p>
+                The "3rem lower" button lands here 3rem further down than the menu does:
+                <code>--pg-anchor-edge</code> on that button. A length, so it can change
+                per screen size.
+            </p>
+        </template>
+        <template id="three-later">
+            <p>
+                That link has <code>data-pg-anchor-hash="true"</code>: the address now ends
+                in <code>#three</code>, and Back returns to where you were. Without it the
+                address is left as it is. "Five" has <code>"replace"</code>: the address ends
+                in <code>#five</code> too, but no step is added — Back leaves the page.
+            </p>
+        </template>
+        <template id="four-later">
+            <p>
+                <code>--pg-anchor-duration: 400ms</code> on that button; the rest take the
+                1200ms default. A CSS variable, so a phone can take its own, in a media
+                query. Turn the wheel during a glide and it stops — as with Lenis.
+            </p>
+        </template>
+        <template id="tabs-later">
+            <p>
+                targetFunctions opens one tab at a time; anchor takes care of the scroll. Each tab is a
+                link to its panel: <code>&lt;a href="#t-notices" data-pg-anchor
+                data-pg-target-functions="close-tab-except-t3 open-t3"&gt;</code>. The bar is sticky and
+                is a <code>data-pg-anchor-strip</code>: narrow the window and the tab you press slides to
+                the middle — the first ones stay at the start, the last at the end.
+            </p>
+        </template>
+        <template id="policies-later">
+            <p>Read on to the end of this tab, then press <strong>Notices</strong> — a short one — on the bar, which has followed you down.</p>
+            <p>These paragraphs only make the tab long. A policy page reads like this: clause after clause, the reader far below where the tab began by the time they reach the bottom.</p>
+            <p>The panels are all one height on a computer and on a phone alike: whatever is open sets the page's length, so switching from a long tab to a short one takes the page out from under the reader.</p>
+            <p>That is the moment this example is about. With nothing done, the reader is left where the long tab ended — now the footer, or the next section — and the short tab they asked for is somewhere above.</p>
+            <p>With <code>--pg-anchor-when: passed</code>, anchor brings them back to the start of the new tab. Only back up: at the top of the tabs, or above them, nothing moves.</p>
+            <p>It is the same on a computer as on a phone. Turn it off for one screen size with a media query — <code>@media (width &gt;= 64rem) { .tabs { --pg-anchor-when: never } }</code> — no pixels in the markup.</p>
+            <p>A few more paragraphs, so the end of this tab is well below where it started, even on a tall screen.</p>
+            <p>Clause seven. The reader is now a long way down the page.</p>
+            <p>Clause eight. The bar above has stayed with them all the way — it is sticky, plain CSS.</p>
+            <p>Clause nine. Nearly there.</p>
+            <p>Clause ten, the last. Now press Notices.</p>
+        </template>
+        <template id="procedures-later">
+            <p>A middling tab. Press another tab from up here, at its start: with <code>passed</code> the page does not move; with <code>always</code> it does, down to the tab.</p>
+            <p>Its own address is <code>#t-procedures</code>: with "writes #t-…" on, the address ends in it, and opening that address opens this tab — targetFunctions reads it.</p>
+        </template>
+        <template id="notices-later">
+            <p>One paragraph. Pressed from the bottom of Policies with <code>passed</code>, you are here, at its start. With <code>never</code>, look where you were left.</p>
+        </template>
+        <template id="cookies-later">
+            <p>A short tab too.</p>
+        </template>
+        <template id="request-later">
+            <p>On a phone, a tab near the end of the bar: the bar slides to its end, and stops there.</p>
+        </template>
+        <template id="archive-later">
+            <p>The last tab.</p>
+        </template>
+        <template id="stay-later">
+            <p>
+                One answer at a time — targetFunctions: <code>close-faq-except-q2 toggle-q2</code>. Open the
+                long first answer, read down it, press the second question: the first closes above it.
+                <code>data-pg-anchor-stay</code> on the accordion keeps the question you pressed where it is
+                on the screen meanwhile. An answer closing below it moves nothing anyway.
+            </p>
+        </template>
+        <template id="five-later">
+            <p>
+                Reached by "Five · writes #five, no Back step"? The address ends in
+                <code>#five</code> — <code>data-pg-anchor-hash="replace"</code> wrote it in place
+                of the old one, so a reload lands here and Back leaves the page.
+            </p>
+            <p>
+                Scroll on to the footer: it is <code>data-pg-anchor-avoid</code> too, and the
+                ↑ button steps above it. A section too close to the end to climb to the line
+                under the header is still marked once the page has reached the bottom.
+            </p>
+        </template>
+
+        <script type="module">
+            import { initAnchor, setAnchorScroller } from "https://cdn.jsdelivr.net/npm/@plusguard/anchor@3.4.3/dist/index.js";
+            import { initTargetFunctions } from "https://cdn.jsdelivr.net/npm/@plusguard/target-functions@3.3.2/dist/index.js";
+            import { initLoadingProgress, startLoading } from "https://cdn.jsdelivr.net/npm/@plusguard/loading-progress@1.3.2/dist/index.js";
+            import { initScrollbar } from "https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/dist/index.js";
+
+            /* ---------- The packages ---------- */
+
+            initLoadingProgress();
+            initTargetFunctions();
+            initAnchor();
+            initScrollbar();
+
+            /* ---------- Content that comes later ---------- */
+
+            // On a site this is a fetch. Here the words wait in a <template>, and a
+            // timer is the server: it takes as long as the box at the top left says.
+            const fill = async (place) => {
+                const id = place.dataset.later;
+                if (!id) return; // here already, or on its way
+                delete place.dataset.later;
+                place.setAttribute("aria-busy", "true");
+                await new Promise((done) => setTimeout(done, window.pgDemo.ms));
+                place.innerHTML = document.getElementById(id).innerHTML;
+                place.setAttribute("aria-busy", "false");
+            };
+
+            // The sections' words come with the page itself, whose line at the top
+            // waits for whatever is aria-busy.
+            document.querySelectorAll("[data-later][aria-busy]").forEach(fill);
+
+            // A tab's words, the first time it opens — as a product's reviews or its
+            // delivery would: the open one with the page, the others when pressed.
+            // Watching the panel's state covers a press, a link and the address;
+            // initTargetFunctions has opened the one in the address by now.
+            const open = async (panel) => {
+                const place = panel.querySelector("[data-later]");
+                if (!place || panel.dataset.pgTargetActive !== "true") return;
+                const done = startLoading();
+                await fill(place);
+                done();
+            };
+            const opened = new MutationObserver((records) => records.forEach(({ target }) => open(target)));
+            document.querySelectorAll(".tab-panel").forEach((panel) => {
+                opened.observe(panel, { attributeFilter: ["data-pg-target-active"] });
+                open(panel);
+            });
+
+            /* ---------- Plus Scroll: Lenis and our own bar ---------- */
+
+            // Recommended, and on: start Lenis, hand it anchor's glides, and leave
+            // the bar in the page. autoToggle stops Lenis while something locks the
+            // page. Either works without the other.
+            const wanted = { lenis: true, bar: true };
+            let lenis = null;
+            const smooth = async (on) => {
+                if (!on) {
+                    lenis?.destroy();
+                    lenis = null;
+                    setAnchorScroller(null);
+                    return;
+                }
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                if (lenis || !wanted.lenis) return;
+                lenis = new Lenis({ autoRaf: true, autoToggle: true });
+                setAnchorScroller((top, ms, easing) =>
+                    lenis.scrollTo(top, ms ? { duration: ms / 1000, easing } : { immediate: true }),
+                );
+            };
+            // The bar taken hold of: a glide still running stops there.
+            const strip = document.querySelector("[data-pg-scrollbar]");
+            strip.addEventListener("pointerdown", () => lenis?.scrollTo(lenis.scroll, { immediate: true }));
+            smooth(true);
+
+            // The example's switches. With our strip out of the page, the
+            // browser's own bar shows.
+            const choices = (name, run) => {
+                const buttons = document.querySelectorAll(`[data-${name}-choice]`);
+                buttons.forEach((button) =>
+                    button.addEventListener("click", () => {
+                        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+                        wanted[name] = button.getAttribute(`data-${name}-choice`) === "on";
+                        run(wanted[name]);
+                    }),
+                );
+            };
+            choices("lenis", smooth);
+            choices("bar", (on) => (on ? document.body.prepend(strip) : strip.remove()));
+
+            /* ---------- The example's own switches ---------- */
+
+            // The switches above the tabs: each sets one CSS variable or
+            // attribute on the tab box — what a stylesheet would set.
+            const box = document.getElementById("tab-box");
+            const bar = box.querySelector("[data-pg-anchor-strip]");
+            const explain = document.getElementById("explain");
+            const words = {
+                passed: "<code>passed</code>: from the bottom of a long tab, a short one brings you back to its start. From its start, or above, nothing moves.",
+                always: "<code>always</code>: every tab scrolls to its start — from above too, so the page moves down when you press a tab at the top.",
+                never: "<code>never</code>: no scroll. Read to the end of Policies and press Notices — you are left where Policies ended.",
+            };
+            const choose = (attr, apply) => {
+                const buttons = [...document.querySelectorAll(`[data-${attr}]`)];
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        buttons.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+                        apply(b.dataset[attr]);
+                    }),
+                );
+            };
+            const tell = (when) => (explain.innerHTML = words[when]);
+            choose("when", (v) => {
+                box.style.setProperty("--pg-anchor-when", v);
+                tell(v);
+            });
+            choose("hash", (v) => box.setAttribute("data-pg-anchor-hash", v));
+            choose("stay", (v) => document.getElementById("acc-box").style.setProperty("--pg-anchor-stay", v));
+            choose("strip", (v) => bar.style.setProperty("--pg-anchor-strip", v));
+            choose("duration", (v) => bar.style.setProperty("--pg-anchor-strip-duration", v));
+            // The ring: the attribute on, or off.
+            const up = document.querySelector(".up");
+            choose("ring", (v) => up.toggleAttribute("data-pg-anchor-progress", v === "on"));
+            tell("passed");
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser — an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

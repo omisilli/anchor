@@ -32,7 +32,8 @@
  *
  * The glide runs frame by frame, in both modes; the
  * user's wheel, touch or keys stop it, and with reduced motion asked for it
- * is a jump. On a page with Lenis, hand Lenis in with setAnchorScroller.
+ * is a jump. Should the page grow above the section meanwhile, the glide
+ * follows it to where it is now. On a page with Lenis, hand Lenis in with setAnchorScroller.
  *
  * Showing: an element with data-pg-anchor-visible (write "false" to start)
  * turns "true" once the page has scrolled --pg-anchor-show-after. With
@@ -97,6 +98,8 @@ const CLIP = "--pg-anchor-clip";
 const DEFAULT_DURATION = 1200;
 const DEFAULT_SHOW_AFTER = 400;
 const DEFAULT_STRIP_DURATION = 500;
+/* After a handed-in scroller has had its time, in ms. */
+const SETTLE = 300;
 
 /* What a strip keeps in view: an item marked as the current one. */
 const MARKED = '[aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-expanded="true"]';
@@ -158,7 +161,37 @@ function stopGlide(): void {
     STOPPERS.forEach((type) => removeEventListener(type, stopGlide));
 }
 
-function glideTo(top: number, duration: number, easing: (t: number) => number): void {
+/* Where the glide is going, measured now; null when it cannot be. */
+type Where = () => number | null;
+
+/* The page may grow or shrink above the section while the glide is on its way
+   there — a picture without a size, a list just fetched. `where` is asked
+   again then, and only then: measured on every frame, a sticky target would
+   run ahead of the scroll that moves it. */
+function tracking(top: number, where?: Where): () => number {
+    const height = (): number => document.documentElement.scrollHeight;
+    let to = top;
+    let was = height();
+    return () => {
+        const is = height();
+        if (is !== was) {
+            was = is;
+            to = where?.() ?? to;
+        }
+        return to;
+    };
+}
+
+function run(step: (now: number) => boolean): void {
+    const frame = (now: number): void => {
+        if (step(now)) glide = requestAnimationFrame(frame);
+        else stopGlide();
+    };
+    STOPPERS.forEach((type) => addEventListener(type, stopGlide, { passive: true }));
+    glide = requestAnimationFrame(frame);
+}
+
+function glideTo(top: number, duration: number, easing: (t: number) => number, where?: Where): void {
     stopGlide();
     const from = scrollY;
     // "instant" on every step: a page-wide scroll-behavior: smooth would
@@ -168,14 +201,41 @@ function glideTo(top: number, duration: number, easing: (t: number) => number): 
         return;
     }
     const start = performance.now();
-    const step = (now: number): void => {
+    const target = tracking(top, where);
+    run((now) => {
         const t = Math.min(1, (now - start) / duration);
-        scrollTo({ top: from + (top - from) * easing(t), behavior: "instant" });
-        if (t < 1) glide = requestAnimationFrame(step);
-        else stopGlide();
-    };
-    STOPPERS.forEach((type) => addEventListener(type, stopGlide, { passive: true }));
-    glide = requestAnimationFrame(step);
+        const to = target();
+        scrollTo({ top: from + (to - from) * easing(t), behavior: "instant" });
+        return t < 1;
+    });
+}
+
+/* The same through the scroller handed in. It was told one place: when the
+   section moves, it is sent on to the new one, over the time that is left
+   and on what is left of the same curve. */
+function handOver(send: AnchorScroller, top: number, duration: number, easing: (t: number) => number, where: Where): void {
+    stopGlide();
+    send(top, duration, easing);
+    if (duration <= 0) return;
+    const start = performance.now();
+    const target = tracking(top, where);
+    let to = top;
+    let moved = false;
+    run((now) => {
+        const t = Math.min(1, (now - start) / duration);
+        const next = target();
+        if (Math.abs(next - to) >= 1) {
+            to = next;
+            moved = true;
+            const done = easing(t);
+            if (t < 1 && done < 1) send(to, duration * (1 - t), (u) => (easing(t + (1 - t) * u) - done) / (1 - done));
+        }
+        // A little past the end: the scroller's own last frame has come.
+        if (now - start < duration + SETTLE) return true;
+        // Lenis hears of a longer page 250ms late, and stops at the old end.
+        if (moved && Math.abs(scrollY - to) >= 1) send(to, SETTLE, easing);
+        return false;
+    });
 }
 
 /* ---------- Targets ---------- */
@@ -271,7 +331,14 @@ function go(ask: Ask, target: string, byKeyboard: boolean): void {
     const when = ask.when;
     if (when === "never" || (when === "passed" && top >= scrollY - 1)) return;
 
-    (scroller ?? glideTo)(top, ask.duration, ask.easing);
+    // Closed on the way, a section has no place to be measured at: the glide
+    // keeps the one it had.
+    const where = (): number | null => {
+        const gone = target.startsWith("#") && !sectionOf(target)?.getClientRects().length;
+        return gone ? null : destination(target, ask.edge);
+    };
+    if (scroller) handOver(scroller, top, ask.duration, ask.easing, where);
+    else glideTo(top, ask.duration, ask.easing, where);
 
     // From the keyboard, Tab carries on from the section, as a real jump
     // would; focus without a scroll of its own, the glide is doing that.

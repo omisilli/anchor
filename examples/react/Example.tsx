@@ -162,7 +162,7 @@ export function Bands() {
  * - --pg-anchor-when: passed — from far down a long tab, a short one brings
  *   the reader back to its start; from its start, or above, nothing moves.
  *   "always" scrolls every time, "never" not at all. Per screen size, in a
- *   media query: @media (width >= 62rem) { .tabs { --pg-anchor-when: never } }
+ *   media query: @media (width >= 64rem) { .tabs { --pg-anchor-when: never } }
  * - data-pg-anchor-hash="true" writes #t-notices to the address, a Back
  *   step each time; opening that address opens the tab — targetFunctions
  *   reads it. "replace" writes it in place: Back leaves the page.
@@ -205,7 +205,7 @@ export const TABS: TabItem[] = [
                 </p>
                 <p>
                     It is the same on a computer as on a phone. Turn it off for one screen size with a media query —{" "}
-                    <code>@media (width &gt;= 62rem) {"{"} .tabs {"{"} --pg-anchor-when: never {"}"} {"}"}</code> — no
+                    <code>@media (width &gt;= 64rem) {"{"} .tabs {"{"} --pg-anchor-when: never {"}"} {"}"}</code> — no
                     pixels in the markup.
                 </p>
                 <p>A few more paragraphs, so the end of this tab is well below where it started, even on a tall screen.</p>
@@ -530,7 +530,8 @@ export default function Example() {
                         The header&apos;s menu and the side list follow along: the link to the section you are in is
                         marked — and on a phone, where the header&apos;s menu scrolls sideways, it stays in view. The ↑
                         button shows after a screen of scrolling and slides out of the way of the grey bands in section
-                        Two and of the footer. A ring round it fills as you go: <code>data-pg-anchor-progress</code>.
+                        Two and of the footer. A ring round it fills as you go — from where it showed to the end of the
+                        page: <code>data-pg-anchor-progress</code>.
                     </p>
                     <div className="controls">
                         <Choice

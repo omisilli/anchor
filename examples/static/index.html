@@ -212,7 +212,7 @@
             }
 
             section {
-                min-height: 85vh;
+                min-height: 85svh;
                 padding: 2rem 0;
                 border-top: 1px solid var(--line);
             }
@@ -648,7 +648,7 @@
                             <p>The panels are all one height on a computer and on a phone alike: whatever is open sets the page's length, so switching from a long tab to a short one takes the page out from under the reader.</p>
                             <p>That is the moment this example is about. With nothing done, the reader is left where the long tab ended — now the footer, or the next section — and the short tab they asked for is somewhere above.</p>
                             <p>With <code>--pg-anchor-when: passed</code>, anchor brings them back to the start of the new tab. Only back up: at the top of the tabs, or above them, nothing moves.</p>
-                            <p>It is the same on a computer as on a phone. Turn it off for one screen size with a media query — <code>@media (width &gt;= 62rem) { .tabs { --pg-anchor-when: never } }</code> — no pixels in the markup.</p>
+                            <p>It is the same on a computer as on a phone. Turn it off for one screen size with a media query — <code>@media (width &gt;= 64rem) { .tabs { --pg-anchor-when: never } }</code> — no pixels in the markup.</p>
                             <p>A few more paragraphs, so the end of this tab is well below where it started, even on a tall screen.</p>
                             <p>Clause seven. The reader is now a long way down the page.</p>
                             <p>Clause eight. The bar above has stayed with them all the way — it is sticky, plain CSS.</p>

@@ -193,11 +193,11 @@ Both are CSS, on the link or anywhere above it: the site's default on
 
 ```css
 :root {
-    --pg-anchor-duration: 1.9s;
+    --pg-anchor-duration: 1.2s;
 }
-@media (width < 48rem) {
+@media (width >= 48rem) {
     :root {
-        --pg-anchor-duration: 1.2s; /* a shorter page, a shorter glide */
+        --pg-anchor-duration: 1.9s; /* more page, a longer glide */
     }
 }
 ```
@@ -213,6 +213,10 @@ the link asks for — `--pg-anchor-when`, `-duration`, `-easing`, `-edge`,
 `data-pg-anchor-hash` — is read as it is clicked, so a link the same click
 takes away still gets it: a copy in fit-more-nav's "More", whose list is
 written again when the tab picked comes into the row.
+
+**The page may grow meanwhile** — a picture without a size, a list just
+fetched, above the section you are on the way to. The glide follows the
+section to where it is now, and still arrives on time; with Lenis too.
 
 ### With Lenis
 
@@ -346,8 +350,9 @@ in step with what is open.
   drops back down by the area's height in one go. Mid-page, passing under
   is smoother.
 - **Per screen size: `--pg-anchor-avoid`.** `none` on the element turns
-  both off — in a media query, for one screen size:
-  `@media (width < 62rem) { .up { --pg-anchor-avoid: none } }` avoids on
+  both off, `auto` on again in a media query:
+  `.up { --pg-anchor-avoid: none }` and
+  `@media (width >= 64rem) { .up { --pg-anchor-avoid: auto } }` avoids on
   wide screens only.
 
 Any fixed element can float this way, not only a back-to-top button; give
@@ -442,7 +447,7 @@ pressed there never drags the page down to itself.
 | `never`            | does not scroll — the address is still written, if asked      |
 
 It works the same on a computer as on a phone. For one screen size only, a
-media query: `@media (width >= 62rem) { .tabs { --pg-anchor-when: never } }`.
+media query: `@media (width >= 64rem) { .tabs { --pg-anchor-when: never } }`.
 
 **The address.** By default it is left as it is — but a page opened on a
 tab's `#id` keeps that `#id` when another tab is pressed, and a reload
@@ -536,7 +541,7 @@ sideways. `data-pg-anchor-strip` keeps its current item in view:
     --pg-anchor-strip-duration: 300ms;
     --pg-anchor-strip-easing: ease-out;
 }
-@media (width >= 62rem) {
+@media (width >= 64rem) {
     .tab-list {
         --pg-anchor-strip: none; /* wide enough for every tab */
     }
@@ -598,19 +603,21 @@ working, on its own curve.
 ## Upgrading from 1.x
 
 `data-pg-anchor-avoid-media` is gone: a screen size belongs in CSS. Move it
-into a media query, inverted — it said where to avoid, the variable says
-where not to:
+into a media query — `none` first, `auto` from the width it named:
 
 ```html
 <!-- 1.x -->
-<button class="up" data-pg-anchor-avoid-media="(width >= 62rem)" …>
+<button class="up" data-pg-anchor-avoid-media="(width >= 64rem)" …>
 ```
 
 ```css
 /* 2.x */
-@media (width < 62rem) {
+.up {
+    --pg-anchor-avoid: none;
+}
+@media (width >= 64rem) {
     .up {
-        --pg-anchor-avoid: none;
+        --pg-anchor-avoid: auto;
     }
 }
 ```
@@ -674,3 +681,37 @@ whose question stays (or, switched off, rides up), and tabs that have
 switches for `passed`, `always` and `never` (read to the end of the long
 tab, press the short one), for the address, and for the strip's place and
 speed; narrow the window for the strips.
+
+## In practice, with our other packages
+
+The same page once more, the way we would build it on a site — start from
+this one: [`examples/in-practice/static`](examples/in-practice/static/index.html),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package            | What it does there                                                    |
+| ------------------ | --------------------------------------------------------------------- |
+| `skeleton`         | Grey lines where the words are still on their way                     |
+| `loading-progress` | The line along the top, until nothing on the page is `aria-busy`      |
+| `target-functions` | Opens the tabs and the answers                                        |
+| `scrollbar`, Lenis | The page's scroll and its bar; Lenis is handed anchor's glides        |
+
+**A menu to words that are not here yet.** The headings, with their `id`s, are
+in the page from the start; only the words under them are fetched. The grey is
+as many lines as the words will take — on a phone, from `48rem`, from `64rem` —
+so a section keeps its height and a link lands on it before the words come.
+Where the count is a line off, the glide follows the section.
+
+**A tab that loads when pressed.** The open tab's words come with the page; each
+of the others is fetched the first time it is pressed, grey until then — a
+product's description at once, its reviews and its delivery when asked for. A
+second press finds it there. A page opened on a tab's `#id` fetches that one.
+
+Lenis with our own bar is what we recommend, and what the page opens with;
+two switches at its top show it without either. It stands on the skeleton
+every site of ours has — the page in `.pg-bodyUp`, the footer in
+`.pg-bodyDown`, both in `.pg-body`.
+
+The box at the top left is the example's, not the page's: how long the
+made-up server takes, from 0 to 5 seconds. On a site, leave out its files —
+`demo.css`, `static/demo.js` and `react/DemoWait.tsx`.

@@ -1,0 +1,515 @@
+/*
+ * The page's look, the same in the static and the React example: that of
+ * examples/static, with room for skeleton's grey where the words will be.
+ */
+
+:root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --fg: #18181b;
+    --muted: #6b6b72;
+    --line: #e4e4e0;
+    --hover: #f0f0ec;
+    --accent: #2f5bea;
+    --shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+    color-scheme: light;
+
+    /* The fixed header's height, and the room every section
+       keeps below it when a link lands on it. Plain CSS: the
+       anchor package reads scroll-padding-top. */
+    --header: 3.5rem;
+    scroll-padding-top: calc(var(--header) + 1rem);
+    /* Demo only: the box at the top left starts under the header. */
+    --demo-wait-top: calc(var(--header) + 1rem);
+    /* From the page's column to the screen's right edge. */
+    --side: max(0px, (100vw - 64rem) / 2);
+}
+@media (width >= 48rem) {
+    :root {
+        --header: 4.5rem;
+    }
+}
+/* Dark: as the switch says — or the system, its default. */
+:root[data-scheme="dark"] {
+    --bg: #111113;
+    --surface: #1b1b1f;
+    --fg: #ededef;
+    --muted: #9a9aa3;
+    --line: #2c2c31;
+    --hover: #26262b;
+    --accent: #7c9cff;
+    --shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+body {
+    font:
+        16px/1.6 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+}
+code {
+    font:
+        0.85em/1.4 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+    background: var(--hover);
+    padding: 0.15em 0.4em;
+    border-radius: 0.35em;
+}
+a {
+    color: inherit;
+}
+
+/* --- The fixed header and its menu (a spy) --- */
+header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 10;
+    height: var(--header);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    /* No right padding: the menu runs to the screen's edge. */
+    padding: 0 0 0 1rem;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+}
+header strong {
+    flex: none;
+}
+.menu {
+    position: relative;
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Reaches the screen's right edge, so a scrolled link is not
+       cut off short of it; the padding keeps the last link off
+       the edge, scroll-padding does the same for the strip. */
+    padding-right: 1rem;
+    scroll-padding-inline: 0 1rem;
+}
+.menu a {
+    flex: none;
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    color: var(--muted);
+    transition: color 0.2s;
+}
+.menu a[data-pg-anchor-current="true"] {
+    color: var(--fg);
+}
+/* Slides under the current link on the spy's variables. */
+.menu .marker {
+    position: absolute;
+    bottom: 0;
+    left: var(--pg-anchor-current-left);
+    width: var(--pg-anchor-current-width);
+    height: 2px;
+    background: var(--accent);
+    transition:
+        left 0.3s,
+        width 0.3s;
+}
+
+/* The skeleton every site of ours stands on: the page above, the footer
+   below, at the screen's bottom however short the page is. */
+.pg-body {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+.pg-bodyUp {
+    width: 100%;
+    flex: 1;
+    position: relative;
+}
+.pg-bodyDown {
+    width: 100%;
+    overflow: hidden;
+}
+
+/* --- Page --- */
+main {
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: calc(var(--header) + 3rem) 1rem 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+}
+@media (width >= 48rem) {
+    main {
+        grid-template-columns: 11rem minmax(0, 1fr);
+    }
+    .intro {
+        grid-column: 1 / -1;
+    }
+}
+/* Demo only (demo.css): this column is wide, so where the box at the top left
+   stands beside it the column moves over; above it, no gap under the box's room. */
+main::before {
+    grid-column: 1 / -1;
+    margin-bottom: -2rem;
+}
+@media (width >= 80rem) {
+    :root {
+        --side: max(0px, min((100vw - 64rem) / 2, 100vw - 81rem));
+    }
+    main {
+        margin-left: max(17rem, (100% - 64rem) / 2);
+    }
+}
+h1 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+}
+.intro p {
+    color: var(--muted);
+    max-width: 44rem;
+    margin-top: 0.5rem;
+}
+.try {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+}
+.try > * {
+    font: inherit;
+    font-size: 0.9rem;
+    color: inherit;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* The second menu — a side list, as a phone's sidebar would be. */
+.side {
+    display: none;
+}
+@media (width >= 48rem) {
+    .side {
+        display: block;
+    }
+    .side nav {
+        position: sticky;
+        top: calc(var(--header) + 2rem);
+        display: flex;
+        flex-direction: column;
+        border-left: 1px solid var(--line);
+    }
+    .side a {
+        padding: 0.4rem 1rem;
+        text-decoration: none;
+        color: var(--muted);
+    }
+    .side a[data-pg-anchor-current="true"] {
+        color: var(--fg);
+    }
+    .side .marker {
+        position: absolute;
+        left: -1px;
+        top: var(--pg-anchor-current-top);
+        height: var(--pg-anchor-current-height);
+        width: 2px;
+        background: var(--accent);
+        transition:
+            top 0.3s,
+            height 0.3s;
+    }
+}
+
+section {
+    min-height: 85svh;
+    padding: 2rem 0;
+    border-top: 1px solid var(--line);
+}
+section h2 {
+    font-size: 1.5rem;
+}
+section p {
+    color: var(--muted);
+    max-width: 40rem;
+    margin-top: 0.5rem;
+}
+
+/* Waiting: skeleton's grey, as many lines as the words take — they wrap
+   into fewer on a wider screen — so a section keeps its height, and a link
+   lands on it before the words are here. */
+.wait {
+    --pg-skeleton-lines: var(--s);
+}
+@media (width >= 48rem) {
+    .wait {
+        --pg-skeleton-lines: var(--m);
+    }
+}
+@media (width >= 64rem) {
+    .wait {
+        --pg-skeleton-lines: var(--l);
+    }
+}
+
+/* In section Two, reaching the screen's right edge so each one
+   passes the ↑ button: the negative margin undoes main's
+   centring and padding. */
+.band {
+    display: grid;
+    place-items: center;
+    height: 14rem;
+    margin-top: 1.5rem;
+    margin-right: calc(-1 * var(--side) - 1rem);
+    padding: 1rem;
+    text-align: center;
+    /* A shade off the page's own background, not a black block. */
+    background: var(--line);
+    color: var(--muted);
+}
+.band + .band {
+    margin-top: 6rem;
+}
+.band p {
+    margin: 0;
+    color: inherit;
+}
+/* 100vw counts a classic scrollbar too: clip those few pixels
+   rather than scroll sideways. */
+body {
+    overflow-x: clip;
+}
+footer {
+    padding: 4rem 1rem 6rem;
+    text-align: center;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+}
+
+/* --- Tabs: targetFunctions opens them, anchor scrolls --- */
+.tabs {
+    margin-top: 1.5rem;
+    --tab-bar: 3rem;
+    /* Only back up to the start of a tab scrolled past. Per
+       screen size if you like: inside a media query,
+       "never" turns it off there. */
+    --pg-anchor-when: passed;
+}
+.tab-list {
+    position: sticky;
+    top: var(--header);
+    z-index: 5;
+    display: flex;
+    height: var(--tab-bar);
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    /* Edge to edge: out of main's 1rem gutter, so a scrolled tab
+       reaches the screen's sides instead of stopping 1rem short.
+       The padding puts the first tab back in line with the
+       text; scroll-padding does the same for the strip. */
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    scroll-padding-inline: 1rem;
+}
+@media (width >= 48rem) {
+    .tab-list {
+        /* Beside the side list: the left stays with the text,
+           the right runs to the screen's edge, as the grey bands
+           do. */
+        margin-inline: 0 calc(-1 * var(--side) - 1rem);
+        padding-inline: 0 1rem;
+        scroll-padding-inline: 0 1rem;
+    }
+}
+.tab {
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0 1.1rem;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+}
+.tab[aria-expanded="true"] {
+    color: var(--fg);
+    border-bottom-color: var(--accent);
+}
+.tab-panel {
+    padding: 1.25rem 0;
+    /* Lands right below the sticky tab bar: the page's
+       scroll-padding-top clears the header and 1rem; this adds
+       the bar and takes the 1rem back. */
+    scroll-margin-top: calc(var(--tab-bar) - 1rem);
+}
+.tab-panel[data-pg-target-active="false"] {
+    display: none;
+}
+.tab-panel h3 {
+    font-size: 1.1rem;
+}
+.tab-panel p {
+    color: var(--muted);
+    margin-top: 0.75rem;
+}
+
+/* --- An accordion that keeps the question pressed in place --- */
+.acc {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--line);
+}
+.acc-head {
+    display: block;
+    width: 100%;
+    padding: 1rem 0;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+/* Opening and closing is CSS: a grid row from 0fr to 1fr. */
+.acc-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s ease;
+    border-bottom: 1px solid var(--line);
+}
+.acc-body > div {
+    overflow: hidden;
+}
+.acc-body[data-pg-target-active="true"] {
+    grid-template-rows: 1fr;
+}
+.acc-body p {
+    color: var(--muted);
+    margin: 0 0 1rem;
+}
+
+/* The switches above the tabs. */
+.controls {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+}
+.controls > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+.controls span {
+    min-width: 9rem;
+    color: var(--muted);
+}
+.controls button {
+    font: inherit;
+    color: inherit;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    cursor: pointer;
+}
+.controls button[aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+}
+
+/* --- Back to top --- */
+.up {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 10;
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    font-size: 1.1rem;
+    color: var(--fg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition:
+        opacity 0.3s,
+        visibility 0.3s,
+        background-color 0.2s;
+    /* Shows after one screen of scrolling; keeps 1rem from
+       avoided areas. Both lengths change with the screen. The
+       ring: the text's colour, 2px — set here to change it. */
+    --pg-anchor-progress-color: var(--fg);
+    --pg-anchor-progress-width: 2px;
+    --pg-anchor-show-after: 100svh;
+    --pg-anchor-avoid-space: 1rem;
+}
+/* A shade darker under a mouse — only where there is one: a
+   finger's tap would leave it stuck. */
+@media (hover: hover) {
+    .up:hover {
+        background: var(--hover);
+    }
+}
+@media (width >= 48rem) {
+    .up {
+        right: 1.75rem;
+        bottom: 1.75rem;
+        --pg-anchor-show-after: 600px;
+    }
+}
+/* The example's switches. */
+.switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+.scheme {
+    display: inline-flex;
+    width: fit-content;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.scheme button {
+    padding: 0.35rem 0.8rem;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: none;
+    cursor: pointer;
+}
+.scheme button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--fg);
+}
