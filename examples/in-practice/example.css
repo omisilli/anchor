@@ -161,20 +161,6 @@ main {
         grid-column: 1 / -1;
     }
 }
-/* Demo only (demo.css): this column is wide, so where the box at the top left
-   stands beside it the column moves over; above it, no gap under the box's room. */
-main::before {
-    grid-column: 1 / -1;
-    margin-bottom: -2rem;
-}
-@media (width >= 80rem) {
-    :root {
-        --side: max(0px, min((100vw - 64rem) / 2, 100vw - 81rem));
-    }
-    main {
-        margin-left: max(17rem, (100% - 64rem) / 2);
-    }
-}
 h1 {
     font-size: 1.75rem;
     line-height: 1.2;
