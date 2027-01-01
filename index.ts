@@ -331,6 +331,9 @@ function go(ask: Ask, target: string, byKeyboard: boolean): void {
     const when = ask.when;
     if (when === "never" || (when === "passed" && top >= scrollY - 1)) return;
 
+    // A question still kept in place would pull the page back from here.
+    stopStay();
+
     // Closed on the way, a section has no place to be measured at: the glide
     // keeps the one it had.
     const where = (): number | null => {
@@ -508,6 +511,7 @@ function stay(el: Element): void {
     stopStay();
     const at = el.getBoundingClientRect().top;
     const start = performance.now();
+    let was = at;
     let still = 0;
     let frame = 0;
     const user = ["wheel", "touchstart", "keydown"] as const;
@@ -518,14 +522,18 @@ function stay(el: Element): void {
     };
     const step = (now: number): void => {
         if (!el.isConnected) return stop();
-        const drift = el.getBoundingClientRect().top - at;
-        if (Math.abs(drift) >= 0.5) {
-            still = 0;
-            const top = Math.min(Math.max(0, scrollY + drift), maxScroll());
-            (scroller ?? glideTo)(top, 0, anchorEasing);
-        } else {
+        const place = el.getBoundingClientRect().top;
+        const top = Math.min(Math.max(0, scrollY + place - at), maxScroll());
+        // At an end of the page it cannot be put back: still, once it has
+        // stopped moving itself.
+        const stuck = Math.abs(top - scrollY) < 0.5;
+        if (stuck && Math.abs(place - was) < 0.5) {
             still++;
+        } else {
+            still = 0;
+            if (!stuck) (scroller ?? glideTo)(top, 0, anchorEasing);
         }
+        was = place;
         if (still >= STILL_FRAMES || now - start > STAY_LIMIT) stop();
         else frame = requestAnimationFrame(step);
     };
